@@ -1,0 +1,145 @@
+package com.example.loginform
+
+import android.os.Bundle
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+
+class RegisterActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_register)
+
+        val etUser = findViewById<TextInputEditText>(R.id.etRegUsername)
+        val etEmail = findViewById<TextInputEditText>(R.id.etRegEmail)
+        val etPass = findViewById<TextInputEditText>(R.id.etRegPassword)
+        val etConfirm = findViewById<TextInputEditText>(R.id.etConfirmPassword)
+
+        val layoutUser = findViewById<TextInputLayout>(R.id.layoutUsername)
+        val layoutEmail = findViewById<TextInputLayout>(R.id.layoutEmail)
+        val layoutPass = findViewById<TextInputLayout>(R.id.layoutPassword)
+        val layoutConfirm = findViewById<TextInputLayout>(R.id.layoutConfirmPassword)
+
+        val btnRegister = findViewById<MaterialButton>(R.id.btnRegister)
+        val tvBackLogin = findViewById<TextView>(R.id.tvBackLogin)
+
+        btnRegister.setOnClickListener { view ->
+
+            // animasi klik
+            view.animate()
+                .scaleX(0.95f)
+                .scaleY(0.95f)
+                .setDuration(100)
+                .withEndAction {
+                    view.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(100)
+                        .start()
+                }
+                .start()
+
+            val user = etUser.text.toString().trim()
+            val email = etEmail.text.toString().trim()
+            val pass = etPass.text.toString().trim()
+            val confirmPass = etConfirm.text.toString().trim()
+
+            // reset error
+            layoutUser.error = null
+            layoutEmail.error = null
+            layoutPass.error = null
+            layoutConfirm.error = null
+
+            // VALIDASI USERNAME
+            if (user.isEmpty()) {
+                layoutUser.error = "Username tidak boleh kosong"
+                return@setOnClickListener
+            }
+
+            if (user.length < 4) {
+                layoutUser.error = "Username minimal 4 karakter"
+                return@setOnClickListener
+            }
+
+            // VALIDASI EMAIL
+            if (email.isEmpty()) {
+                layoutEmail.error = "Email tidak boleh kosong"
+                return@setOnClickListener
+            }
+
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                layoutEmail.error = "Format email tidak valid"
+                return@setOnClickListener
+            }
+
+            // VALIDASI PASSWORD
+            if (pass.isEmpty()) {
+                layoutPass.error = "Password tidak boleh kosong"
+                return@setOnClickListener
+            }
+
+            if (!isPasswordValid(pass)) {
+                layoutPass.error = "Min 6 karakter, huruf besar, angka & simbol"
+                return@setOnClickListener
+            }
+
+            // VALIDASI CONFIRM PASSWORD
+            if (confirmPass.isEmpty()) {
+                layoutConfirm.error = "Konfirmasi password wajib diisi"
+                return@setOnClickListener
+            }
+
+            if (pass != confirmPass) {
+                layoutConfirm.error = "Harus sama dengan password"
+                etConfirm.requestFocus()
+                return@setOnClickListener
+            }
+
+            // CEK APAKAH USERNAME SUDAH DIGUNAKAN
+            val sharedPref = getSharedPreferences("user_data", MODE_PRIVATE)
+
+            // Cek username sudah ada atau belum
+            val existingUser = sharedPref.getString(user, null)
+            if (existingUser != null) {
+                layoutUser.error = "Username sudah digunakan"
+                return@setOnClickListener
+            }
+
+            // Cek email sudah terdaftar atau belum
+            val allKeys = sharedPref.all
+            for ((key, value) in allKeys) {
+                val data = value as String
+                val split = data.split("|")
+                if (split.size >= 2 && split[1] == email) {
+                    layoutEmail.error = "Email sudah terdaftar"
+                    return@setOnClickListener
+                }
+            }
+
+            // SIMPAN DATA (format: username -> "password|email")
+            sharedPref.edit().putString(user, "$pass|$email").apply()
+
+            Toast.makeText(this, "Register Berhasil! Silakan Login", Toast.LENGTH_LONG).show()
+            finish()
+        }
+
+        tvBackLogin.setOnClickListener { view ->
+            view.animate().alpha(0.5f).setDuration(100).withEndAction {
+                view.animate().alpha(1f).setDuration(100).start()
+            }.start()
+            finish()
+        }
+    }
+
+    private fun isPasswordValid(password: String): Boolean {
+        val hasUpper = password.any { it.isUpperCase() }
+        val hasDigit = password.any { it.isDigit() }
+        val hasSymbol = password.any { !it.isLetterOrDigit() }
+
+        return password.length >= 6 && hasUpper && hasDigit && hasSymbol
+    }
+}

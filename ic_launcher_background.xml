@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Layer border gradient -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:startColor="#4F46E5"
+                android:endColor="#7C3AED"
+                android:angle="135" />
+        </shape>
+    </item>
+
+    <!-- Layer untuk background putih (dengan margin untuk border) -->
+    <item
+        android:bottom="3dp"
+        android:left="3dp"
+        android:right="3dp"
+        android:top="3dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
+
+</layer-list>

@@ -1,0 +1,616 @@
+package com.example.loginform
+
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.animation.OvershootInterpolator
+import android.view.animation.AnimationUtils
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityOptionsCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.loginform.databinding.ActivityHomeBinding
+import com.google.android.material.card.MaterialCardView
+import java.util.*
+
+class HomeActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityHomeBinding
+    private val handler = Handler(Looper.getMainLooper())
+    private var lastToastTime = 0L
+
+    // Daftar Seminar
+    private val seminarList = listOf(
+        // JANUARI 2026
+        Seminar(
+            id = 1,
+            judul = "Artificial Intelligence Fundamentals",
+            tanggal = "12",
+            bulan = "JAN",
+            bulanFull = "Januari",
+            tahun = "2026",
+            waktu = "09:00 - 16:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Dr. Budi Santoso",
+            deskripsi = "Pelajari dasar-dasar AI, machine learning, dan implementasinya di aplikasi Android.",
+            pekerjaan = "AI Researcher"
+        ),
+        Seminar(
+            id = 2,
+            judul = "Kotlin Coroutines Deep Dive",
+            tanggal = "26",
+            bulan = "JAN",
+            bulanFull = "Januari",
+            tahun = "2026",
+            waktu = "13:00 - 17:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Ahmad Fauzi",
+            deskripsi = "Mendalami coroutines untuk asynchronous programming di Kotlin.",
+            pekerjaan = "Kotlin GDE"
+        ),
+
+        // FEBRUARI 2026
+        Seminar(
+            id = 3,
+            judul = "Flutter for Beginners",
+            tanggal = "09",
+            bulan = "FEB",
+            bulanFull = "Februari",
+            tahun = "2026",
+            waktu = "09:00 - 15:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👨‍🏫 Rizki Pratama",
+            deskripsi = "Belajar Flutter dari dasar untuk membuat aplikasi cross-platform.",
+            pekerjaan = "Flutter Developer"
+        ),
+        Seminar(
+            id = 4,
+            judul = "Cybersecurity Essentials",
+            tanggal = "23",
+            bulan = "FEB",
+            bulanFull = "Februari",
+            tahun = "2026",
+            waktu = "10:00 - 17:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👩‍🏫 Dr. Sari Wulandari",
+            deskripsi = "Pelajari keamanan siber dan cara melindungi aplikasi dari serangan.",
+            pekerjaan = "Security Expert"
+        ),
+
+        // MARET 2026
+        Seminar(
+            id = 5,
+            judul = "React Native Workshop",
+            tanggal = "10",
+            bulan = "MAR",
+            bulanFull = "Maret",
+            tahun = "2026",
+            waktu = "09:00 - 16:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👨‍🏫 Teguh Prasetyo",
+            deskripsi = "Workshop intensif membuat aplikasi mobile dengan React Native.",
+            pekerjaan = "React Native Expert"
+        ),
+        Seminar(
+            id = 6,
+            judul = "Cloud Computing with AWS",
+            tanggal = "24",
+            bulan = "MAR",
+            bulanFull = "Maret",
+            tahun = "2026",
+            waktu = "08:00 - 12:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Chandra Wijaya",
+            deskripsi = "Pelajari layanan AWS untuk deployment aplikasi.",
+            pekerjaan = "Cloud Architect"
+        ),
+
+        // APRIL 2026
+        Seminar(
+            id = 7,
+            judul = "UI/UX Design Masterclass",
+            tanggal = "07",
+            bulan = "APR",
+            bulanFull = "April",
+            tahun = "2026",
+            waktu = "09:00 - 17:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Dr. Ahmad Rizal",
+            deskripsi = "Pelajari UI/UX design dari para ahli industri. Workshop ini akan membahas prinsip-prinsip design, prototyping, dan user research.",
+            pekerjaan = "UX Lead at Google Indonesia"
+        ),
+        Seminar(
+            id = 8,
+            judul = "Database Management",
+            tanggal = "21",
+            bulan = "APR",
+            bulanFull = "April",
+            tahun = "2026",
+            waktu = "13:00 - 17:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👩‍🏫 Maya Sari",
+            deskripsi = "Pelajari SQL dan NoSQL database untuk aplikasi modern.",
+            pekerjaan = "Database Administrator"
+        ),
+
+        // MEI 2026
+        Seminar(
+            id = 9,
+            judul = "DevOps Introduction",
+            tanggal = "05",
+            bulan = "MEI",
+            bulanFull = "Mei",
+            tahun = "2026",
+            waktu = "09:00 - 15:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Hendra Gunawan",
+            deskripsi = "Pengenalan DevOps, CI/CD, dan automation tools.",
+            pekerjaan = "DevOps Engineer"
+        ),
+        Seminar(
+            id = 10,
+            judul = "Python for Data Science",
+            tanggal = "19",
+            bulan = "MEI",
+            bulanFull = "Mei",
+            tahun = "2026",
+            waktu = "10:00 - 16:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👩‍🏫 Dr. Rina Susanti",
+            deskripsi = "Pelajari Python untuk analisis data dan machine learning.",
+            pekerjaan = "Data Scientist"
+        ),
+
+        // JUNI 2026
+        Seminar(
+            id = 11,
+            judul = "Android Development 101",
+            tanggal = "09",
+            bulan = "JUN",
+            bulanFull = "Juni",
+            tahun = "2026",
+            waktu = "13:00 - 16:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👨‍🏫 Budi Santoso, S.T.",
+            deskripsi = "Pelajari dasar-dasar pengembangan Android menggunakan Kotlin dan Jetpack Compose.",
+            pekerjaan = "Android Developer at Gojek"
+        ),
+        Seminar(
+            id = 12,
+            judul = "SwiftUI for iOS",
+            tanggal = "23",
+            bulan = "JUN",
+            bulanFull = "Juni",
+            tahun = "2026",
+            waktu = "09:00 - 15:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Iwan Setiawan",
+            deskripsi = "Belajar membuat aplikasi iOS modern dengan SwiftUI.",
+            pekerjaan = "iOS Developer"
+        ),
+
+        // JULI 2026
+        Seminar(
+            id = 13,
+            judul = "Kotlin Multiplatform Workshop",
+            tanggal = "07",
+            bulan = "JUL",
+            bulanFull = "Juli",
+            tahun = "2026",
+            waktu = "10:00 - 15:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Dr. Putri Wulandari",
+            deskripsi = "Pelajari cara membuat aplikasi multiplatform dengan Kotlin. Satu kode untuk Android, iOS, dan Web.",
+            pekerjaan = "Senior Kotlin Developer"
+        ),
+        Seminar(
+            id = 14,
+            judul = "Jetpack Compose Deep Dive",
+            tanggal = "21",
+            bulan = "JUL",
+            bulanFull = "Juli",
+            tahun = "2026",
+            waktu = "09:00 - 17:00 WIB",
+            lokasi = "Online - Google Meet",
+            pembicara = "👨‍🏫 Ahmad Fauzi, M.Kom.",
+            deskripsi = "Mendalami Jetpack Compose untuk UI modern Android.",
+            pekerjaan = "Google Developer Expert"
+        ),
+
+        // AGUSTUS 2026
+        Seminar(
+            id = 15,
+            judul = "Clean Architecture & MVVM",
+            tanggal = "04",
+            bulan = "AGU",
+            bulanFull = "Agustus",
+            tahun = "2026",
+            waktu = "08:00 - 12:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Dr. Rina Susanti",
+            deskripsi = "Pelajari arsitektur clean architecture dan MVVM untuk aplikasi Android yang scalable.",
+            pekerjaan = "Software Architect"
+        ),
+        Seminar(
+            id = 16,
+            judul = "Firebase Integration Workshop",
+            tanggal = "18",
+            bulan = "AGU",
+            bulanFull = "Agustus",
+            tahun = "2026",
+            waktu = "13:00 - 17:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Teguh Prasetyo",
+            deskripsi = "Pelajari integrasi Firebase untuk Authentication, Firestore, dan Cloud Messaging.",
+            pekerjaan = "Firebase Expert"
+        ),
+
+        // SEPTEMBER 2026
+        Seminar(
+            id = 17,
+            judul = "Machine Learning for Android",
+            tanggal = "01",
+            bulan = "SEP",
+            bulanFull = "September",
+            tahun = "2026",
+            waktu = "09:00 - 16:00 WIB",
+            lokasi = "Online - Google Meet",
+            pembicara = "👩‍🏫 Dr. Maya Sari",
+            deskripsi = "Pelajari implementasi ML Kit dan TensorFlow Lite untuk aplikasi Android yang cerdas.",
+            pekerjaan = "AI Researcher"
+        ),
+        Seminar(
+            id = 18,
+            judul = "Web Development with React",
+            tanggal = "15",
+            bulan = "SEP",
+            bulanFull = "September",
+            tahun = "2026",
+            waktu = "09:00 - 17:00 WIB",
+            lokasi = "Zoom Meeting",
+            pembicara = "👨‍🏫 Rizki Pratama",
+            deskripsi = "Pelajari pengembangan web modern dengan React.js.",
+            pekerjaan = "Frontend Developer"
+        ),
+
+        // OKTOBER 2026
+        Seminar(
+            id = 19,
+            judul = "Blockchain Fundamentals",
+            tanggal = "06",
+            bulan = "OKT",
+            bulanFull = "Oktober",
+            tahun = "2026",
+            waktu = "10:00 - 16:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Chandra Wijaya",
+            deskripsi = "Pengenalan teknologi blockchain dan smart contract.",
+            pekerjaan = "Blockchain Developer"
+        ),
+        Seminar(
+            id = 20,
+            judul = "UI/UX Advanced Workshop",
+            tanggal = "20",
+            bulan = "OKT",
+            bulanFull = "Oktober",
+            tahun = "2026",
+            waktu = "09:00 - 17:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👨‍🏫 Dr. Ahmad Rizal",
+            deskripsi = "Workshop advanced UI/UX untuk designer profesional.",
+            pekerjaan = "Senior UX Designer"
+        ),
+
+        // NOVEMBER 2026
+        Seminar(
+            id = 21,
+            judul = "Software Testing Fundamentals",
+            tanggal = "03",
+            bulan = "NOV",
+            bulanFull = "November",
+            tahun = "2026",
+            waktu = "09:00 - 15:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👩‍🏫 Maya Sari",
+            deskripsi = "Pelajari testing otomatis menggunakan JUnit dan Espresso.",
+            pekerjaan = "QA Engineer"
+        ),
+        Seminar(
+            id = 22,
+            judul = "Microservices Architecture",
+            tanggal = "17",
+            bulan = "NOV",
+            bulanFull = "November",
+            tahun = "2026",
+            waktu = "13:00 - 17:00 WIB",
+            lokasi = "Zoom Meeting",
+            pembicara = "👨‍🏫 Hendra Gunawan",
+            deskripsi = "Pelajari arsitektur microservices untuk aplikasi skala besar.",
+            pekerjaan = "Backend Architect"
+        ),
+
+        // DESEMBER 2026
+        Seminar(
+            id = 23,
+            judul = "Year End Review: Tech 2026",
+            tanggal = "01",
+            bulan = "DES",
+            bulanFull = "Desember",
+            tahun = "2026",
+            waktu = "09:00 - 12:00 WIB",
+            lokasi = "Online - Zoom Meeting",
+            pembicara = "👨‍🏫 Dr. Budi Santoso",
+            deskripsi = "Review teknologi terbaik sepanjang tahun 2026.",
+            pekerjaan = "Tech Lead"
+        ),
+        Seminar(
+            id = 24,
+            judul = "Career Preparation for Developers",
+            tanggal = "15",
+            bulan = "DES",
+            bulanFull = "Desember",
+            tahun = "2026",
+            waktu = "09:00 - 16:00 WIB",
+            lokasi = "Google Meet",
+            pembicara = "👩‍🏫 Sari Wulandari",
+            deskripsi = "Persiapan karir untuk developer: CV, interview, dan portofolio.",
+            pekerjaan = "HR Consultant"
+        )
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityHomeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setupEdgeToEdge()
+        setupUserGreeting()
+        setupEnterAnimation()
+        setupCardsAnimation()
+        setupClickListeners()
+        setupStatisticData()
+        setupRecyclerView()
+    }
+
+    private fun setupEdgeToEdge() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+    }
+
+    private fun setupUserGreeting() {
+        val nama = intent.getStringExtra("nama") ?: getUserNameFromPrefs() ?: "Mahasiswa"
+        binding.tvWelcome.text = "Halo, $nama!"
+        binding.tvMotto.text = "Tingkatkan skillmu dengan seminar terbaik!"
+
+        val greeting = getDynamicGreeting()
+        startTypingAnimation(greeting)
+    }
+
+    private fun getDynamicGreeting(): String {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        return when (hour) {
+            in 0..4 -> "Selamat Malam 🌙"
+            in 5..10 -> "Selamat Pagi ☀️"
+            in 11..14 -> "Selamat Siang 🌤️"
+            in 15..18 -> "Selamat Sore 🌅"
+            else -> "Selamat Malam ✨"
+        }
+    }
+
+    private fun getUserNameFromPrefs(): String? {
+        val sharedPref = getSharedPreferences("user_prefs", MODE_PRIVATE)
+        return sharedPref.getString("user_name", null)
+    }
+
+    private fun startTypingAnimation(text: String) {
+        var index = 0
+        val runnable = object : Runnable {
+            override fun run() {
+                if (index <= text.length) {
+                    binding.tvGreeting.text = text.substring(0, index)
+                    index++
+                    handler.postDelayed(this, 40)
+                } else {
+                    handler.postDelayed({
+                        binding.tvGreeting.append("|")
+                        handler.postDelayed({
+                            val currentText = binding.tvGreeting.text.toString()
+                            if (currentText.endsWith("|")) {
+                                binding.tvGreeting.text = currentText.dropLast(1)
+                            }
+                        }, 500)
+                    }, 200)
+                }
+            }
+        }
+        handler.post(runnable)
+    }
+
+    private fun setupEnterAnimation() {
+        val fadeIn = AnimationUtils.loadAnimation(this, android.R.anim.fade_in)
+        binding.root.startAnimation(fadeIn)
+
+        binding.header.apply {
+            translationY = -100f
+            alpha = 0f
+            animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(600L)
+                .setInterpolator(OvershootInterpolator())
+                .start()
+        }
+
+        binding.imgProfile.apply {
+            scaleX = 0f
+            scaleY = 0f
+            animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(500L)
+                .setInterpolator(OvershootInterpolator(2f))
+                .start()
+        }
+
+        binding.fabChat.apply {
+            scaleX = 0f
+            scaleY = 0f
+            postDelayed({
+                animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(400L)
+                    .setInterpolator(OvershootInterpolator())
+                    .start()
+            }, 300)
+        }
+    }
+
+    private fun setupCardsAnimation() {
+        val cards = listOf(
+            binding.cardDaftar,
+            binding.cardInfo,
+            binding.cardProfile,
+            binding.cardRiwayat
+        )
+
+        cards.forEachIndexed { index, card ->
+            card.apply {
+                alpha = 0f
+                translationY = 80f
+                scaleX = 0.9f
+                scaleY = 0.9f
+                postDelayed({
+                    animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(400L)
+                        .setInterpolator(OvershootInterpolator(0.8f))
+                        .start()
+                }, (index * 100L))
+            }
+        }
+    }
+
+    private fun setupStatisticData() {
+        binding.statSeminar.setOnClickListener {
+            animateClick(it)
+            showToast("📊 Total Seminar: ${seminarList.size}")
+        }
+        binding.statTerdaftar.setOnClickListener {
+            animateClick(it)
+            showToast("✅ Total Terdaftar: 5")
+        }
+        binding.statSertifikat.setOnClickListener {
+            animateClick(it)
+            showToast("🎓 Total Sertifikat: 3")
+        }
+    }
+
+    private fun setupRecyclerView() {
+        // Tampilkan hanya 5 seminar terbaru di home (take 5)
+        val latestSeminars = seminarList.take(5)
+        binding.rvSeminar.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        binding.rvSeminar.adapter = SeminarAdapter(this, latestSeminars)
+        binding.rvSeminar.setHasFixedSize(false)
+        binding.rvSeminar.isNestedScrollingEnabled = false
+    }
+
+    private fun setupClickListeners() {
+        setCardClickListener(binding.cardDaftar, "📋 Membuka Form Pendaftaran Seminar") {
+            val intent = Intent(this, DaftarActivity::class.java)
+            startActivityWithAnimation(intent)
+        }
+
+        setCardClickListener(binding.cardInfo, "ℹ️ Membuka Info Seminar") {
+            showToast("Fitur dalam pengembangan")
+        }
+
+        setCardClickListener(binding.cardProfile, "👤 Membuka Profile Pengguna") {
+            val intent = Intent(this, ProfileActivity::class.java)
+            startActivityWithAnimation(intent)
+        }
+
+        setCardClickListener(binding.cardRiwayat, "📜 Membuka Riwayat Pendaftaran") {
+            showToast("Fitur dalam pengembangan")
+        }
+
+        binding.imgProfile.setOnClickListener {
+            animateClick(it)
+            showToast("👤 Profile pengguna")
+        }
+
+        binding.fabChat.setOnClickListener {
+            animateClick(it)
+            showToast("💬 Bantuan & FAQ")
+        }
+
+        binding.tvLihatSemuaSeminar.setOnClickListener {
+            animateClick(it)
+            val intent = Intent(this, SeminarListActivity::class.java)
+            startActivityWithAnimation(intent)
+        }
+    }
+
+    private fun startActivityWithAnimation(intent: Intent) {
+        val options = ActivityOptionsCompat.makeCustomAnimation(
+            this,
+            android.R.anim.fade_in,
+            android.R.anim.fade_out
+        )
+        startActivity(intent, options.toBundle())
+    }
+
+    private fun setCardClickListener(card: MaterialCardView, message: String, action: (() -> Unit)? = null) {
+        card.setOnClickListener {
+            animateClick(card)
+            card.postDelayed({
+                showToast(message)
+                action?.invoke()
+            }, 120L)
+        }
+    }
+
+    private fun animateClick(view: android.view.View) {
+        view.animate()
+            .scaleX(0.94f)
+            .scaleY(0.94f)
+            .setDuration(80L)
+            .withEndAction {
+                view.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(150L)
+                    .setInterpolator(OvershootInterpolator())
+                    .start()
+            }
+            .start()
+    }
+
+    private fun showToast(message: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastToastTime > 1000) {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            lastToastTime = now
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        binding.tvGreeting.text = getDynamicGreeting()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
+    }
+}

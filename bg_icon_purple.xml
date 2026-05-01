@@ -1,0 +1,15 @@
+package com.example.loginform
+
+data class Seminar(
+    val id: Int,
+    val judul: String,
+    val tanggal: String,
+    val bulan: String,
+    val bulanFull: String,
+    val tahun: String,
+    val waktu: String,
+    val lokasi: String,
+    val pembicara: String,
+    val deskripsi: String,
+    val pekerjaan: String
+)

@@ -1,0 +1,10 @@
+package com.example.loginform
+
+data class SeminarOption(
+    val judul: String,
+    val tanggal: String,
+    val bulan: String,
+    val waktu: String,
+    val lokasi: String,
+    val icon: String
+)

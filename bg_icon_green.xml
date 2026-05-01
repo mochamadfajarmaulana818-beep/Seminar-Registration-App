@@ -1,0 +1,64 @@
+package com.example.loginform
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import com.example.loginform.databinding.ActivityProfileBinding
+
+class ProfileActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityProfileBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setupToolbar()
+        loadUserData()
+        setupClickListeners()
+    }
+
+    private fun setupToolbar() {
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowHomeEnabled(true)
+
+        binding.toolbar.setNavigationOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    private fun loadUserData() {
+        // Ambil data dari SharedPreferences (disimpan saat login)
+        val userPrefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
+        val nama = userPrefs.getString("user_name", "Mahasiswa")
+        val email = userPrefs.getString("user_email", "email@example.com")
+
+        binding.tvNama.text = nama
+        binding.tvEmail.text = email
+    }
+
+    private fun setupClickListeners() {
+        binding.btnEditProfile.setOnClickListener {
+            Toast.makeText(this, "Fitur dalam pengembangan", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnLogout.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Logout")
+                .setMessage("Apakah Anda yakin ingin logout?")
+                .setPositiveButton("Ya") { _, _ ->
+                    // Hapus data session login
+                    val userPrefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
+                    userPrefs.edit().clear().apply()
+
+                    Toast.makeText(this, "Berhasil logout", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+                .setNegativeButton("Tidak", null)
+                .show()
+        }
+    }
+}

@@ -1,0 +1,52 @@
+package com.example.loginform
+
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.example.loginform.databinding.ItemSeminarBinding
+
+class SeminarAdapter(
+    private val context: Context,
+    private val seminarList: List<Seminar>
+) : RecyclerView.Adapter<SeminarAdapter.SeminarViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SeminarViewHolder {
+        val binding = ItemSeminarBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return SeminarViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: SeminarViewHolder, position: Int) {
+        val seminar = seminarList[position]
+        holder.bind(seminar)
+    }
+
+    override fun getItemCount(): Int = seminarList.size
+
+    inner class SeminarViewHolder(private val binding: ItemSeminarBinding) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(seminar: Seminar) {
+            binding.tvTanggal.text = seminar.tanggal
+            binding.tvBulan.text = seminar.bulan
+            binding.tvJudul.text = seminar.judul
+            binding.tvWaktu.text = seminar.waktu
+            binding.tvLokasi.text = seminar.lokasi
+            binding.tvPembicara.text = seminar.pembicara
+
+            // Klik pada item seminar - navigasi ke detail
+            binding.root.setOnClickListener {
+                val intent = Intent(context, DetailSeminarActivity::class.java)
+                intent.putExtra("seminar_id", seminar.id)
+                intent.putExtra("judul", seminar.judul)
+                intent.putExtra("tanggal", "${seminar.tanggal} ${seminar.bulan}")
+                intent.putExtra("waktu", seminar.waktu)
+                intent.putExtra("lokasi", seminar.lokasi)
+                intent.putExtra("deskripsi", seminar.deskripsi)
+                intent.putExtra("pembicara", seminar.pembicara)
+                intent.putExtra("pekerjaan", seminar.pekerjaan)
+                context.startActivity(intent)
+            }
+        }
+    }
+}

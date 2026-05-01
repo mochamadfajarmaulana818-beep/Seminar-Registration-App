@@ -1,0 +1,383 @@
+package com.example.loginform
+
+import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.loginform.databinding.ActivityDaftarBinding
+
+class DaftarActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityDaftarBinding
+
+    // Daftar Seminar
+    private val seminarOptions = listOf(
+        // JANUARI 2026
+        SeminarOption("Artificial Intelligence Fundamentals", "12", "Jan 2026", "09:00 - 16:00 WIB", "Online - Zoom Meeting", "🤖"),
+        SeminarOption("Kotlin Coroutines Deep Dive", "26", "Jan 2026", "13:00 - 17:00 WIB", "Online - Zoom Meeting", "🚀"),
+        // FEBRUARI 2026
+        SeminarOption("Flutter for Beginners", "09", "Feb 2026", "09:00 - 15:00 WIB", "Google Meet", "📱"),
+        SeminarOption("Cybersecurity Essentials", "23", "Feb 2026", "10:00 - 17:00 WIB", "Online - Zoom Meeting", "🔒"),
+        // MARET 2026
+        SeminarOption("React Native Workshop", "10", "Mar 2026", "09:00 - 16:00 WIB", "Google Meet", "⚛️"),
+        SeminarOption("Cloud Computing with AWS", "24", "Mar 2026", "08:00 - 12:00 WIB", "Online - Zoom Meeting", "☁️"),
+        // APRIL 2026
+        SeminarOption("UI/UX Design Masterclass", "07", "Apr 2026", "09:00 - 17:00 WIB", "Online - Zoom Meeting", "🎨"),
+        SeminarOption("Database Management", "21", "Apr 2026", "13:00 - 17:00 WIB", "Google Meet", "🗄️"),
+        // MEI 2026
+        SeminarOption("DevOps Introduction", "05", "Mei 2026", "09:00 - 15:00 WIB", "Online - Zoom Meeting", "🔄"),
+        SeminarOption("Python for Data Science", "19", "Mei 2026", "10:00 - 16:00 WIB", "Google Meet", "🐍"),
+        // JUNI 2026
+        SeminarOption("Android Development 101", "09", "Jun 2026", "13:00 - 16:00 WIB", "Google Meet", "🤖"),
+        SeminarOption("SwiftUI for iOS", "23", "Jun 2026", "09:00 - 15:00 WIB", "Online - Zoom Meeting", "🍎"),
+        // JULI 2026
+        SeminarOption("Kotlin Multiplatform Workshop", "07", "Jul 2026", "10:00 - 15:00 WIB", "Online - Zoom Meeting", "🎯"),
+        SeminarOption("Jetpack Compose Deep Dive", "21", "Jul 2026", "09:00 - 17:00 WIB", "Online - Google Meet", "📐"),
+        // AGUSTUS 2026
+        SeminarOption("Clean Architecture & MVVM", "04", "Agu 2026", "08:00 - 12:00 WIB", "Online - Zoom Meeting", "🏗️"),
+        SeminarOption("Firebase Integration", "18", "Agu 2026", "13:00 - 17:00 WIB", "Online - Zoom Meeting", "🔥"),
+        // SEPTEMBER 2026
+        SeminarOption("Machine Learning for Android", "01", "Sep 2026", "09:00 - 16:00 WIB", "Online - Google Meet", "🧠"),
+        SeminarOption("Web Development with React", "15", "Sep 2026", "09:00 - 17:00 WIB", "Zoom Meeting", "🌐"),
+        // OKTOBER 2026
+        SeminarOption("Blockchain Fundamentals", "06", "Okt 2026", "10:00 - 16:00 WIB", "Online - Zoom Meeting", "⛓️"),
+        SeminarOption("UI/UX Advanced Workshop", "20", "Okt 2026", "09:00 - 17:00 WIB", "Google Meet", "✨"),
+        // NOVEMBER 2026
+        SeminarOption("Software Testing", "03", "Nov 2026", "09:00 - 15:00 WIB", "Online - Zoom Meeting", "🧪"),
+        SeminarOption("Microservices Architecture", "17", "Nov 2026", "13:00 - 17:00 WIB", "Zoom Meeting", "🔧"),
+        // DESEMBER 2026
+        SeminarOption("Year End Review: Tech 2026", "01", "Des 2026", "09:00 - 12:00 WIB", "Online - Zoom Meeting", "📊"),
+        SeminarOption("Career Preparation for Developers", "15", "Des 2026", "09:00 - 16:00 WIB", "Google Meet", "💼")
+    )
+
+    // Custom Adapter untuk Spinner
+    inner class SeminarSpinnerAdapter : ArrayAdapter<SeminarOption>(this, R.layout.spinner_item_seminar, seminarOptions) {
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return createView(position, convertView, parent, false)
+        }
+
+        override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return createView(position, convertView, parent, true)
+        }
+
+        private fun createView(position: Int, convertView: View?, parent: ViewGroup, isDropDown: Boolean): View {
+            val view = convertView ?: layoutInflater.inflate(
+                if (isDropDown) R.layout.spinner_dropdown_seminar else R.layout.spinner_item_seminar,
+                parent, false
+            )
+
+            val seminar = getItem(position)
+
+            if (isDropDown) {
+                val ivIcon = view.findViewById<TextView>(R.id.ivIcon)
+                val tvJudul = view.findViewById<TextView>(R.id.tvJudul)
+                val tvTanggal = view.findViewById<TextView>(R.id.tvTanggal)
+                val tvLokasi = view.findViewById<TextView>(R.id.tvLokasi)
+
+                ivIcon.text = seminar?.icon
+                tvJudul.text = seminar?.judul
+                tvTanggal.text = "📅 ${seminar?.tanggal} ${seminar?.bulan} • ${seminar?.waktu}"
+                tvLokasi.text = "📍 ${seminar?.lokasi}"
+            } else {
+                val ivIcon = view.findViewById<TextView>(R.id.ivIcon)
+                val tvJudul = view.findViewById<TextView>(R.id.tvJudul)
+                val tvTanggalLokasi = view.findViewById<TextView>(R.id.tvTanggalLokasi)
+
+                ivIcon.text = seminar?.icon
+                tvJudul.text = seminar?.judul
+                tvTanggalLokasi.text = "📅 ${seminar?.tanggal} ${seminar?.bulan} • ${seminar?.waktu} • ${seminar?.lokasi}"
+            }
+
+            return view
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityDaftarBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setupToolbar()
+        setupEdgeToEdge()
+        setupSpinner()
+        setupClickListeners()
+        autoSelectSeminarFromIntent()
+        setupBackButtonHandler()
+    }
+
+    private fun setupToolbar() {
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowHomeEnabled(true)
+
+        binding.toolbar.setNavigationOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    private fun setupEdgeToEdge() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+    }
+
+    private fun setupSpinner() {
+        val adapter = SeminarSpinnerAdapter()
+        binding.spinnerSeminar.adapter = adapter
+
+        //background dropdown
+        binding.spinnerSeminar.setPopupBackgroundResource(R.color.dropdown_bg)
+
+        // Atur posisi dropdown
+        binding.spinnerSeminar.dropDownVerticalOffset = 10
+        binding.spinnerSeminar.dropDownHorizontalOffset = 0
+
+        binding.spinnerSeminar.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+
+            }
+        }
+    }
+
+    private fun autoSelectSeminarFromIntent() {
+        val selectedSeminar = intent.getStringExtra("seminar")
+        if (selectedSeminar != null && selectedSeminar.isNotEmpty()) {
+            val position = seminarOptions.indexOfFirst { it.judul == selectedSeminar }
+            if (position != -1) {
+                binding.spinnerSeminar.setSelection(position)
+                Toast.makeText(this, "Seminar: $selectedSeminar telah dipilih", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun setupClickListeners() {
+        binding.btnDaftar.setOnClickListener { validateAndSubmit() }
+        binding.btnReset.setOnClickListener { resetForm() }
+    }
+
+    private fun setupBackButtonHandler() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleBackPress()
+            }
+        })
+    }
+
+    private fun handleBackPress() {
+        val isFormFilled = binding.etNama.text.toString().isNotEmpty() ||
+                binding.etEmail.text.toString().isNotEmpty() ||
+                binding.etNoHp.text.toString().isNotEmpty() ||
+                binding.cbPersetujuan.isChecked
+
+        if (isFormFilled) {
+            AlertDialog.Builder(this)
+                .setTitle("Keluar?")
+                .setMessage("Data yang sudah diisi akan hilang. Yakin ingin keluar?")
+                .setPositiveButton("Ya") { _, _ -> finish() }
+                .setNegativeButton("Tidak", null)
+                .show()
+        } else {
+            finish()
+        }
+    }
+
+    private fun validateAndSubmit() {
+        val nama = binding.etNama.text.toString().trim()
+        val email = binding.etEmail.text.toString().trim()
+        val noHp = binding.etNoHp.text.toString().trim()
+        val jenisKelamin = getSelectedJenisKelamin()
+        val selectedPosition = binding.spinnerSeminar.selectedItemPosition
+        val pilihanSeminar = if (selectedPosition >= 0) seminarOptions[selectedPosition].judul else ""
+        val isSetuju = binding.cbPersetujuan.isChecked
+
+        val errors = mutableListOf<String>()
+
+        if (nama.isEmpty()) {
+            errors.add("Nama lengkap harus diisi")
+            binding.etNama.error = "Nama tidak boleh kosong"
+        } else if (nama.length < 3) {
+            errors.add("Nama lengkap minimal 3 karakter")
+            binding.etNama.error = "Nama minimal 3 karakter"
+        }
+
+        if (email.isEmpty()) {
+            errors.add("Email harus diisi")
+            binding.etEmail.error = "Email tidak boleh kosong"
+        } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            errors.add("Format email tidak valid")
+            binding.etEmail.error = "Format email tidak valid"
+        }
+
+        if (noHp.isEmpty()) {
+            errors.add("Nomor HP harus diisi")
+            binding.etNoHp.error = "Nomor HP tidak boleh kosong"
+        } else if (noHp.length < 10 || noHp.length > 13) {
+            errors.add("Nomor HP harus 10-13 digit")
+            binding.etNoHp.error = "Nomor HP harus 10-13 digit"
+        } else if (!noHp.matches(Regex("^[0-9]+$"))) {
+            errors.add("Nomor HP hanya boleh berisi angka")
+            binding.etNoHp.error = "Nomor HP hanya boleh angka"
+        }
+
+        if (jenisKelamin == null) {
+            errors.add("Jenis kelamin harus dipilih")
+        }
+
+        if (!isSetuju) {
+            errors.add("Anda harus menyetujui data yang diinput")
+        }
+
+        if (errors.isNotEmpty()) {
+            showErrorDialog(errors)
+            return
+        }
+
+        showConfirmationDialog(nama, email, noHp, jenisKelamin!!, pilihanSeminar)
+    }
+
+    private fun getSelectedJenisKelamin(): String? {
+        return when (binding.rgJenisKelamin.checkedRadioButtonId) {
+            R.id.rbLaki -> "Laki-laki"
+            R.id.rbPerempuan -> "Perempuan"
+            else -> null
+        }
+    }
+
+    private fun showErrorDialog(errors: List<String>) {
+        val errorMessage = errors.joinToString("\n• ", "• ")
+        AlertDialog.Builder(this)
+            .setTitle("❌ Validasi Gagal")
+            .setMessage("Mohon perbaiki data berikut:\n\n$errorMessage")
+            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
+    private fun showConfirmationDialog(nama: String, email: String, noHp: String, jenisKelamin: String, seminar: String) {
+        val message = """
+            📋 Konfirmasi Pendaftaran
+            
+            ━━━━━━━━━━━━━━━━━━━━━
+            📝 Nama: $nama
+            📧 Email: $email
+            📱 No. HP: $noHp
+            👤 Jenis Kelamin: $jenisKelamin
+            🎓 Seminar: $seminar
+            ━━━━━━━━━━━━━━━━━━━━━
+            
+            Apakah data sudah benar?
+        """.trimIndent()
+
+        AlertDialog.Builder(this)
+            .setTitle("✅ Konfirmasi Data")
+            .setMessage(message)
+            .setPositiveButton("Ya, Daftar") { _, _ ->
+                submitData(nama, email, noHp, jenisKelamin, seminar)
+            }
+            .setNegativeButton("Perbaiki", null)
+            .show()
+    }
+
+    private fun submitData(nama: String, email: String, noHp: String, jenisKelamin: String, seminar: String) {
+        binding.btnDaftar.isEnabled = false
+        binding.btnDaftar.text = "Memproses..."
+        binding.btnDaftar.alpha = 0.7f
+
+        binding.btnDaftar.postDelayed({
+            try {
+                saveToPreferences(nama, email, noHp, seminar, jenisKelamin)
+                showSuccessDialog(nama, seminar)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Terjadi kesalahan: ${e.message}", Toast.LENGTH_SHORT).show()
+                resetButtonState()
+            }
+        }, 1500)
+    }
+
+    private fun saveToPreferences(nama: String, email: String, noHp: String, seminar: String, jenisKelamin: String) {
+        val sharedPref = getSharedPreferences("pendaftaran_prefs", MODE_PRIVATE)
+        val currentTime = System.currentTimeMillis()
+
+        with(sharedPref.edit()) {
+            putString("nama_peserta", nama)
+            putString("email_peserta", email)
+            putString("nohp_peserta", noHp)
+            putString("jenis_kelamin", jenisKelamin)
+            putString("seminar", seminar)
+            putLong("waktu_daftar", currentTime)
+
+            val historyCount = sharedPref.getInt("history_count", 0)
+            putString("history_${historyCount}_nama", nama)
+            putString("history_${historyCount}_seminar", seminar)
+            putLong("history_${historyCount}_waktu", currentTime)
+            putInt("history_count", historyCount + 1)
+
+            apply()
+        }
+
+        val userPrefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
+        userPrefs.edit().putString("user_name", nama).apply()
+    }
+
+    private fun resetButtonState() {
+        binding.btnDaftar.isEnabled = true
+        binding.btnDaftar.text = "DAFTAR SEMINAR"
+        binding.btnDaftar.alpha = 1f
+    }
+
+    private fun showSuccessDialog(nama: String, seminar: String) {
+        AlertDialog.Builder(this)
+            .setTitle("🎉 Pendaftaran Berhasil!")
+            .setMessage("""
+                Halo $nama!
+                
+                ━━━━━━━━━━━━━━━━━━━━━
+                ✅ Anda berhasil mendaftar seminar:
+                
+                📚 "$seminar"
+                ━━━━━━━━━━━━━━━━━━━━━
+                
+                📧 Silakan cek email Anda untuk 
+                informasi lebih lanjut.
+                
+                🙏 Terima kasih telah mendaftar!
+            """.trimIndent())
+            .setPositiveButton("OK") { _, _ ->
+                resetForm()
+                finish()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun resetForm() {
+        binding.etNama.text?.clear()
+        binding.etEmail.text?.clear()
+        binding.etNoHp.text?.clear()
+        binding.rgJenisKelamin.clearCheck()
+        binding.spinnerSeminar.setSelection(0)
+        binding.cbPersetujuan.isChecked = false
+
+        binding.etNama.error = null
+        binding.etEmail.error = null
+        binding.etNoHp.error = null
+
+        resetButtonState()
+        Toast.makeText(this, "Form telah direset", Toast.LENGTH_SHORT).show()
+    }
+}

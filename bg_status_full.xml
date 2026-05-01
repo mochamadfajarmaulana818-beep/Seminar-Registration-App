@@ -1,0 +1,105 @@
+package com.example.loginform
+
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.example.loginform.databinding.ItemSeminarListBinding
+
+class SeminarListAdapter(
+    private val context: Context,
+    private val seminarList: List<Seminar>
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    companion object {
+        private const val TYPE_ITEM = 0
+        private const val TYPE_HEADER = 1
+    }
+
+    private var groupedList = mutableListOf<Any>()
+
+    init {
+        groupByMonth()
+    }
+
+    private fun groupByMonth() {
+        groupedList.clear()
+        val grouped = seminarList.groupBy { "${it.bulanFull} ${it.tahun}" }
+        for ((month, items) in grouped) {
+            groupedList.add(month) // Header
+            groupedList.addAll(items) // Items
+        }
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (groupedList[position] is String) TYPE_HEADER else TYPE_ITEM
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return when (viewType) {
+            TYPE_HEADER -> {
+                val view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.item_seminar_header, parent, false)
+                HeaderViewHolder(view)
+            }
+            else -> {
+                val binding = ItemSeminarListBinding.inflate(
+                    LayoutInflater.from(parent.context), parent, false
+                )
+                SeminarViewHolder(binding)
+            }
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (holder) {
+            is HeaderViewHolder -> {
+                val month = groupedList[position] as String
+                holder.bind(month)
+            }
+            is SeminarViewHolder -> {
+                val seminar = groupedList[position] as Seminar
+                holder.bind(seminar)
+            }
+        }
+    }
+
+    override fun getItemCount(): Int = groupedList.size
+
+    inner class HeaderViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val tvMonthHeader: TextView = itemView.findViewById(R.id.tvMonthHeader)
+
+        fun bind(month: String) {
+            tvMonthHeader.text = month.uppercase()
+        }
+    }
+
+    inner class SeminarViewHolder(private val binding: ItemSeminarListBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(seminar: Seminar) {
+            binding.tvTanggal.text = seminar.tanggal
+            binding.tvBulan.text = seminar.bulan
+            binding.tvJudul.text = seminar.judul
+            binding.tvWaktu.text = seminar.waktu
+            binding.tvLokasi.text = seminar.lokasi
+            binding.tvPembicara.text = seminar.pembicara
+
+            binding.root.setOnClickListener {
+                val intent = Intent(context, DetailSeminarActivity::class.java)
+                intent.putExtra("seminar_id", seminar.id)
+                intent.putExtra("judul", seminar.judul)
+                intent.putExtra("tanggal", "${seminar.tanggal} ${seminar.bulan}")
+                intent.putExtra("waktu", seminar.waktu)
+                intent.putExtra("lokasi", seminar.lokasi)
+                intent.putExtra("deskripsi", seminar.deskripsi)
+                intent.putExtra("pembicara", seminar.pembicara)
+                intent.putExtra("pekerjaan", seminar.pekerjaan)
+                context.startActivity(intent)
+            }
+        }
+    }
+}
